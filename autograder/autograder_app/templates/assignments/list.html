@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Assignments - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="assignments-header">
+        <h1>Assignments</h1>
+        {% if user.is_staff %}
+            <a href="{% url 'assignment_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Assignment
+            </a>
+        {% endif %}
+    </div>
+
+    {% if assignments %}
+    <div class="assignments-grid">
+        {% for assignment in assignments %}
+        <div class="assignment-card">
+            <div class="assignment-header">
+                <h3>{{ assignment.title }}</h3>
+                <span class="language-badge">{{ assignment.language }}</span>
+            </div>
+            <p class="assignment-description">{{ assignment.description|truncatewords:20 }}</p>
+            <div class="assignment-meta">
+                <div class="meta-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>Due: {{ assignment.due_date|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-star"></i>
+                    <span>Score: {{ assignment.max_score }} pts</span>
+                </div>
+            </div>
+            <div class="assignment-actions">
+                <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-sm btn-info">
+                    View Details
+                </a>
+                <a href="{% url 'submission_create' assignment.id %}" class="btn btn-sm btn-success">
+                    Submit Code
+                </a>
+                {% if user.is_staff %}
+                    <a href="{% url 'submission_list' assignment.id %}" class="btn btn-sm btn-warning">
+                        View Submissions
+                    </a>
+                    <a href="{% url 'analytics_dashboard' assignment.id %}" class="btn btn-sm btn-primary">
+                        Analytics
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No assignments available</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-section">
+        <h1>My Profile</h1>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <h2>{{ student.user.get_full_name }}</h2>
+                <p class="student-id">ID: {{ student.student_id }}</p>
+            </div>
+
+            <div class="profile-details">
+                <div class="detail-item">
+                    <label>Email:</label>
+                    <span>{{ student.user.email }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Major:</label>
+                    <span>{{ student.major }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>GPA:</label>
+                    <span>{{ student.gpa }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-card">
+                <h3>Total Assignments</h3>
+                <div class="stat-value">{{ stats.total_assignments }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Score</h3>
+                <div class="stat-value">{{ stats.average_score }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>On-time</h3>
+                <div class="stat-value">{{ stats.on_time_count }}</div>
+            </div>
+        </div>
+
+        <div class="profile-submissions">
+            <h3>Recent Submissions</h3>
+            {% if submissions %}
+            <div class="submissions-list">
+                {% for submission in submissions|slice:":10" %}
+                <div class="submission-item">
+                    <div class="item-header">
+                        <h4>{{ submission.assignment.title }}</h4>
+                        <span class="status-badge status-{{ submission.status }}">{{ submission.get_status_display }}</span>
+                    </div>
+                    <div class="item-meta">
+                        <span>{{ submission.submission_time|date:"M d, Y H:i" }}</span>
+                        {% if submission.score is not None %}
+                            <span class="score">{{ submission.score }}/{{ submission.assignment.max_score }}</span>
+                        {% endif %}
+                        {% if submission.is_late %}
+                            <span class="badge-late">Late</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>No submissions yet</p>
+            {% endif %}
+        </div>
+
+        <div class="profile-actions">
+            <a href="{% url 'assignment_list' %}" class="btn btn-primary">
+                View Assignments
+            </a>
+            <a href="{% url 'student_statistics' %}" class="btn btn-secondary">
+                View Statistics
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

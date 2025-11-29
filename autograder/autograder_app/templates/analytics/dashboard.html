@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="analytics-section">
+        <h1>Analytics: {{ assignment.title }}</h1>
+
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h3>Total Submissions</h3>
+                <div class="analytics-value">{{ analytics.total_submissions }}</div>
+            </div>
+            <div class="analytics-card">
+                <h3>Graded Submissions</h3>
+                <div class="analytics-value">{{ analytics.graded_submissions }}</div>
+            </div>
+            <div class="analytics-card">
+                <h3>Average Score</h3>
+                <div class="analytics-value">{{ analytics.average_score }}</div>
+            </div>
+            <div class="analytics-card">
+                <h3>Pass Rate</h3>
+                <div class="analytics-value">{{ analytics.pass_rate }}%</div>
+            </div>
+        </div>
+
+        <div class="analytics-detail">
+            <div class="detail-card">
+                <h3>Score Statistics</h3>
+                <div class="stat-row">
+                    <span>Highest Score:</span>
+                    <strong>{{ analytics.highest_score }}</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Lowest Score:</span>
+                    <strong>{{ analytics.lowest_score }}</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Average Score:</span>
+                    <strong>{{ analytics.average_score }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h3>Score Distribution</h3>
+                <div class="distribution-list">
+                    {% for grade, count in score_distribution.items %}
+                    <div class="distribution-item">
+                        <span class="grade-label">{{ grade }}</span>
+                        <div class="grade-bar">
+                            <div class="grade-fill" style="width: {{ count|add:0 }}%"></div>
+                        </div>
+                        <span class="grade-count">{{ count }} students</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h3>Test Case Performance</h3>
+                <div class="test-performance-list">
+                    {% for test in test_performance %}
+                    <div class="test-performance-item">
+                        <h4>{{ test.test_name }}</h4>
+                        <div class="performance-stats">
+                            <span>Pass Rate: {{ test.pass_rate }}%</span>
+                            <span>{{ test.passed_count }}/{{ test.total_count }} students passed</span>
+                        </div>
+                        <div class="performance-bar">
+                            <div class="performance-fill" style="width: {{ test.pass_rate }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h3>Submission Trends</h3>
+                <div class="trend-stats">
+                    <div class="trend-item">
+                        <span>On-time Submissions:</span>
+                        <strong>{{ submission_trends.on_time }}</strong>
+                    </div>
+                    <div class="trend-item">
+                        <span>Late Submissions:</span>
+                        <strong>{{ submission_trends.late }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-actions">
+            <a href="{% url 'plagiarism_check' assignment.id %}" class="btn btn-warning">
+                <i class="fas fa-search"></i> Check Plagiarism
+            </a>
+            <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-secondary">
+                Back to Assignment
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

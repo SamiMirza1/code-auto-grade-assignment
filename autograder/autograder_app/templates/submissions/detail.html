@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Submission Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="submission-detail-section">
+        <div class="submission-header">
+            <h1>Submission Details</h1>
+            <span class="status-badge status-{{ submission.status }}">{{ submission.get_status_display }}</span>
+        </div>
+
+        <div class="submission-info">
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Assignment</label>
+                    <p>{{ submission.assignment.title }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Student</label>
+                    <p>{{ submission.student.user.get_full_name }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Submitted</label>
+                    <p>{{ submission.submission_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Late Submission</label>
+                    <p>{% if submission.is_late %}Yes{% else %}No{% endif %}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if submission.score is not None %}
+        <div class="score-section">
+            <h3>Score</h3>
+            <div class="score-display">
+                <div class="score-value">{{ submission.score }}</div>
+                <div class="score-max">/ {{ submission.assignment.max_score }} points</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="code-section">
+            <h3>Submitted Code</h3>
+            <pre class="code-block"><code class="language-{{ submission.assignment.language }}">{{ submission.code }}</code></pre>
+        </div>
+
+        {% if submission.test_results %}
+        <div class="test-results-section">
+            <h3>Test Results</h3>
+            <div class="test-results-list">
+                {% for result in submission.test_results %}
+                <div class="test-result-item {% if result.passed %}passed{% else %}failed{% endif %}">
+                    <div class="test-result-header">
+                        <h4>{{ result.test_name }}</h4>
+                        <span class="test-status">
+                            {% if result.passed %}
+                                <i class="fas fa-check"></i> PASSED
+                            {% else %}
+                                <i class="fas fa-times"></i> FAILED
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    {% if result.error %}
+                    <div class="test-error">
+                        <strong>Error:</strong>
+                        <pre><code>{{ result.error }}</code></pre>
+                    </div>
+                    {% endif %}
+                    
+                    {% if result.output and not result.error %}
+                    <div class="test-output">
+                        <strong>Output:</strong>
+                        <pre><code>{{ result.output }}</code></pre>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if submission.feedback %}
+        <div class="feedback-section">
+            <h3>Feedback</h3>
+            <pre class="feedback-text">{{ submission.feedback }}</pre>
+        </div>
+        {% endif %}
+
+        <div class="submission-actions">
+            <a href="{% url 'assignment_detail' submission.assignment.id %}" class="btn btn-secondary">
+                Back to Assignment
+            </a>
+            <a href="{% url 'submission_create' submission.assignment.id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Resubmit
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

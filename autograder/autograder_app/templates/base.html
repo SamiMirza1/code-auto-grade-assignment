@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Code Auto-Grader{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}" class="logo">
+                    <i class="fas fa-graduation-cap"></i> Auto-Grader
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <ul class="navbar-nav">
+                    <li><a href="{% url 'assignment_list' %}" class="nav-link">Assignments</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'student_profile' %}" class="nav-link">Profile</a></li>
+                        <li><a href="{% url 'student_statistics' %}" class="nav-link">My Statistics</a></li>
+                        {% if user.is_staff %}
+                            <li><a href="{% url 'assignment_create' %}" class="nav-link">Create Assignment</a></li>
+                            <li><a href="/admin/" class="nav-link">Admin</a></li>
+                        {% endif %}
+                        <li><a href="{% url 'logout' %}" class="nav-link logout-link">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Code Auto-Grader. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

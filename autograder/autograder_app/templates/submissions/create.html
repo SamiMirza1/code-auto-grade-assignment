@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit - {{ assignment.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="submission-form-section">
+        <h1>Submit: {{ assignment.title }}</h1>
+        
+        <div class="assignment-summary">
+            <div class="summary-item">
+                <strong>Due Date:</strong> {{ assignment.due_date|date:"M d, Y H:i" }}
+            </div>
+            <div class="summary-item">
+                <strong>Language:</strong> {{ assignment.language }}
+            </div>
+            <div class="summary-item">
+                <strong>Max Score:</strong> {{ assignment.max_score }} points
+            </div>
+        </div>
+
+        <form method="POST" class="submission-form" id="submissionForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="code">Your Code *</label>
+                <textarea id="code" name="code" required class="form-control code-editor" placeholder="Paste your code here..."></textarea>
+                <div class="char-count">Characters: <span id="charCount">0</span></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-upload"></i> Submit Code
+                </button>
+                <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>
+document.getElementById('code').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+});
+
+document.getElementById('submissionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    this.submit();
+});
+</script>
+{% endblock %}

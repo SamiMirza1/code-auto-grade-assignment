@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Plagiarism Results - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="plagiarism-results-section">
+        <h1>Plagiarism Detection Results: {{ assignment.title }}</h1>
+
+        {% if results %}
+        <div class="results-table-wrapper">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Student 1</th>
+                        <th>Student 2</th>
+                        <th>Similarity Score</th>
+                        <th>Detection Method</th>
+                        <th>Detected At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr class="{% if result.similarity_score >= 75 %}high-match{% elif result.similarity_score >= 50 %}medium-match{% else %}low-match{% endif %}">
+                        <td>{{ result.submission1.student.user.get_full_name }}</td>
+                        <td>{{ result.submission2.student.user.get_full_name }}</td>
+                        <td>
+                            <span class="similarity-badge">{{ result.similarity_score }}%</span>
+                        </td>
+                        <td>{{ result.detection_method }}</td>
+                        <td>{{ result.detected_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <p>No plagiarism checks performed yet</p>
+        </div>
+        {% endif %}
+
+        <div class="results-actions">
+            <a href="{% url 'analytics_dashboard' assignment.id %}" class="btn btn-secondary">
+                Back to Analytics
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

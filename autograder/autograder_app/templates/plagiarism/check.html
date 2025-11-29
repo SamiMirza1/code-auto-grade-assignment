@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Plagiarism Check - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="plagiarism-section">
+        <h1>Plagiarism Detection: {{ assignment.title }}</h1>
+        <p class="info-message">Checking code similarity between all submissions...</p>
+
+        {% if plagiarism_results %}
+        <div class="plagiarism-results">
+            <h3>Flagged Submissions (Similarity >= 75%)</h3>
+            <div class="results-list">
+                {% for result in plagiarism_results %}
+                <div class="plagiarism-result">
+                    <div class="result-header">
+                        <h4>{{ result.submission1 }} vs {{ result.submission2 }}</h4>
+                        <span class="similarity-score high">{{ result.similarity_score }}% Match</span>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <strong>Detection Method:</strong> {{ result.method }}
+                        </div>
+                        <div class="detail-item">
+                            <strong>Matched Characters:</strong> {{ result.matched_chars }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-shield-alt"></i>
+            <p>No plagiarism detected in submissions</p>
+        </div>
+        {% endif %}
+
+        <div class="plagiarism-actions">
+            <a href="{% url 'plagiarism_results' assignment.id %}" class="btn btn-primary">
+                View All Results
+            </a>
+            <a href="{% url 'analytics_dashboard' assignment.id %}" class="btn btn-secondary">
+                Back to Analytics
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

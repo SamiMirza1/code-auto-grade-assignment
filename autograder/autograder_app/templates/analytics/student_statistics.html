@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}My Statistics{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="student-stats-section">
+        <h1>My Statistics</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Assignments</h3>
+                <div class="stat-value">{{ stats.total_assignments }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Submitted</h3>
+                <div class="stat-value">{{ stats.submitted_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Graded</h3>
+                <div class="stat-value">{{ stats.graded_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Score</h3>
+                <div class="stat-value">{{ stats.average_score }}</div>
+            </div>
+        </div>
+
+        <div class="stats-detail">
+            <div class="detail-card">
+                <h3>Score Summary</h3>
+                <div class="summary-item">
+                    <span>Highest Score:</span>
+                    <strong>{{ stats.highest_score }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Lowest Score:</span>
+                    <strong>{{ stats.lowest_score }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>On-time Submissions:</span>
+                    <strong>{{ stats.on_time_count }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Late Submissions:</span>
+                    <strong>{{ stats.late_submissions }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h3>Recent Submissions</h3>
+                {% if submissions %}
+                <div class="submissions-list">
+                    {% for submission in submissions|slice:":5" %}
+                    <div class="submission-item">
+                        <div class="submission-title">{{ submission.assignment.title }}</div>
+                        <div class="submission-meta">
+                            <span>{{ submission.submission_time|date:"M d, Y" }}</span>
+                            <span class="status-badge status-{{ submission.status }}">{{ submission.get_status_display }}</span>
+                            {% if submission.score is not None %}
+                                <span class="score">{{ submission.score }}/{{ submission.assignment.max_score }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No submissions yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

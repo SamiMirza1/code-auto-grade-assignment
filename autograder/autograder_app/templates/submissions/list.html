@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Submissions - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="submissions-list-section">
+        <div class="list-header">
+            <h1>Submissions for {{ assignment.title }}</h1>
+        </div>
+
+        {% if submissions %}
+        <div class="submissions-table-wrapper">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Late</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                    <tr>
+                        <td>{{ submission.student.user.get_full_name }}</td>
+                        <td>{{ submission.submission_time|date:"M d, Y H:i" }}</td>
+                        <td><span class="status-badge status-{{ submission.status }}">{{ submission.get_status_display }}</span></td>
+                        <td>
+                            {% if submission.score is not None %}
+                                {{ submission.score }}/{{ submission.assignment.max_score }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{% if submission.is_late %}<i class="fas fa-exclamation-triangle"></i>{% else %}-{% endif %}</td>
+                        <td>
+                            <a href="{% url 'submission_detail' submission.id %}" class="btn-link">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No submissions yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

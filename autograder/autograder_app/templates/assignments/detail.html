@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="assignment-detail">
+        <div class="assignment-title-section">
+            <h1>{{ assignment.title }}</h1>
+            <span class="language-badge">{{ assignment.language }}</span>
+        </div>
+
+        <div class="assignment-info">
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Due Date</label>
+                    <p>{{ assignment.due_date|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Max Score</label>
+                    <p>{{ assignment.max_score }} points</p>
+                </div>
+                <div class="info-item">
+                    <label>Instructor</label>
+                    <p>{{ assignment.instructor.get_full_name }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="assignment-description">
+            <h3>Description</h3>
+            <p>{{ assignment.description }}</p>
+        </div>
+
+        {% if assignment.instructions %}
+        <div class="assignment-instructions">
+            <h3>Instructions</h3>
+            <pre>{{ assignment.instructions }}</pre>
+        </div>
+        {% endif %}
+
+        {% if test_cases %}
+        <div class="test-cases-section">
+            <h3>Test Cases</h3>
+            <div class="test-cases-list">
+                {% for test_case in test_cases %}
+                <div class="test-case-item">
+                    <h4>{{ test_case.test_name }}</h4>
+                    {% if not test_case.is_hidden %}
+                    <div class="test-code">
+                        <p><strong>Test Code:</strong></p>
+                        <pre><code>{{ test_case.test_code }}</code></pre>
+                    </div>
+                    <div class="expected-output">
+                        <p><strong>Expected Output:</strong></p>
+                        <pre><code>{{ test_case.expected_output }}</code></pre>
+                    </div>
+                    {% else %}
+                    <p class="hidden-badge"><i class="fas fa-lock"></i> Hidden Test</p>
+                    {% endif %}
+                    <p class="test-weight">Weight: {{ test_case.weight }} points</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="assignment-actions">
+            <a href="{% url 'submission_create' assignment.id %}" class="btn btn-primary">
+                <i class="fas fa-code"></i> Submit Solution
+            </a>
+            {% if user.is_staff %}
+                <a href="{% url 'submission_list' assignment.id %}" class="btn btn-secondary">
+                    <i class="fas fa-list"></i> View Submissions
+                </a>
+                <a href="{% url 'analytics_dashboard' assignment.id %}" class="btn btn-info">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="{% url 'plagiarism_check' assignment.id %}" class="btn btn-warning">
+                    <i class="fas fa-search"></i> Check Plagiarism
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
